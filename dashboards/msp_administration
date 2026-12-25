@@ -1,119 +1,99 @@
 {
-  "name": "incident-details-app",
-  "label": "Incident Details",
-  "description": "Incident Details",
-  "version": "24.9.18.1",
+  "name": "msp_administration",
+  "label": "MSP Administration",
+  "description": " App",
+  "version": "24.12.22",
+  "dashboard_folder": "Onboarding",
   "enabled": true,
-  "exportable": false,
-  "status_poller": {},
-  "dashboard_type": "app",
-  "dashboard_folder": "Default",
-  "template_variables": {},
-  "context_enrichment": {
-    "stream": "oia-incidents-stream",
-    "enrich_columns": [
-      "i_created_ts",
-      "attrs_stack_name",
-      "attrs_node_id",
-      "attrs_metric_asset_id",
-      "i_cluster"
-    ],
-    "query_template": "incident_id = '$a_incident_id' or incident_id = '$incident_id'",
-    "defaultValues": {}
-  },
   "dashboard_filters": {
-    "time_filter": false
+    "time_filter": true,
+    "columns_filter": []
   },
-  "dashboard_sections": [
-    {
-      "title": "Dashboard",
-      "widgets": [
-        {
-          "title": "Incident Summary",
-          "min_width": 12,
-          "height": 2,
-          "widget_type": "header_section",
-          "widget_template": "cfx-oia/incident-summary",
-          "widget_id": "6e64b2f1"
-        }
-      ]
-    }
-  ],
+  "dashboard_type": "app",
+  "dashboard_generator": {
+    "attachment": "add_dynamic_pages_for_admin"
+  },
+  "custom_context": {
+    "rda-dashboard-live-edit": true
+  },
   "dashboard_groups": {
-    "alerts": {
-      "icon": "alert.svg",
-      "label": "Alerts",
-      "pageName": "Alerts"
+    "customers": {
+      "icon": "hands.svg",
+      "label": "Customers"
+    },
+    "SNMP": {
+      "icon": "clambdaJobs.svg",
+      "label": "SNMP Profiles"
+    },
+    "accessMgmt": {
+      "icon": "customer.svg",
+      "label": "Access Management"
+    },
+    "packs": {
+      "icon": "library.svg",
+      "label": "Packs"
+    },
+    "artifacts": {
+      "icon": "blueprint.svg",
+      "label": "Artifacts"
+    },
+    "configuration": {
+      "icon": "settings.svg",
+      "label": "Common Policies"
     }
   },
   "dashboard_pages": [
     {
-      "name": "incident-details-alerts",
-      "label": "Correlated Alerts",
-      "icon": "alert.svg",
-      "group": "alerts"
+      "name": "onboarded_customer_list",
+      "label": "Manage Customers",
+      "group": "customers",
+      "icon": "hands.svg"
     },
     {
-      "name": "related-alerts",
-      "label": "Related Alerts",
-      "icon": "alert.svg",
-      "group": "alerts"
+      "name": "rda-mgmt-page-dashboardgroups",
+      "label": "Dashboard Groups",
+      "group": "accessMgmt"
     },
     {
-      "name": "incident-details-topology",
-      "label": "Topology",
-      "icon": "topology.svg",
-      "context_filter": "attrs_stack_name is not None and attrs_node_id is not None"
+      "name": "rda-packs-all",
+      "label": "RDA Packs",
+      "icon": "library.svg",
+      "group": "packs"
     },
     {
-      "name": "incident-details-metrics",
-      "label": "Metrics",
-      "icon": "metrics.svg",
-      "context_filter": "attrs_stack_name is not None and attrs_metric_asset_id is not None"
+      "name": "rda-mgmt-page-datasets",
+      "label": "Datasets",
+      "icon": "datasource.svg",
+      "group": "artifacts"
     },
     {
-      "name": "incident-details-insights",
-      "label": "Insights",
-      "icon": "nextSteps.svg",
-      "context_filter": "i_cluster is not None"
+      "name": "rda-mgmt-page-pstreams",
+      "label": "Persistent Streams",
+      "icon": "gateway.svg",
+      "group": "artifacts"
     },
     {
-      "name": "incident-details-collaboration",
-      "label": "Collaboration",
-      "icon": "collaboration.svg"
+      "name": "rda-mgmt-page-pipelines",
+      "label": "Published Pipelines",
+      "icon": "pipeline.svg",
+      "group": "artifacts"
     },
     {
-      "name": "incident-details-diagnostics",
-      "label": "Diagnostics",
-      "icon": "diagnostic.svg",
-      "context_filter": "attrs_stack_name is not None"
+      "name": "rda-mgmt-page-draftpipelines",
+      "label": "Draft Pipelines",
+      "icon": "pipeline.svg",
+      "group": "artifacts"
     },
     {
-      "name": "incident-details-remediation",
-      "label": "Remediation",
-      "icon": "remedial.svg",
-      "context_filter": "attrs_stack_name is not None"
-    },
-    {
-      "name": "incident-details-activities",
-      "label": "Activities",
-      "icon": "activities.svg",
-      "context_filter": "attrs_stack_name is not None"
+      "name": "rda-mgmt-page-blueprints",
+      "label": "Service Blueprints",
+      "group": "artifacts"
     }
   ],
-  "pstream_dashboards": [
+  "attachments": [
     {
-      "title": "Dashboard",
-      "widgets": [
-        {
-          "title": "Incident Summary",
-          "min_width": 12,
-          "height": 2,
-          "widget_type": "header_section",
-          "widget_template": "cfx-oia/incident-summary",
-          "widget_id": "6e64b2f1"
-        }
-      ]
+      "name": "add_dynamic_pages_for_admin",
+      "value": "{%- set existing_groups = dashboard[\"dashboard_groups\"] -%}\n{%- set d_pages = [] -%}\n{%- set d_groups = [] -%}\n\n{%- set dlist = engine.query_stream_data(stream=\"rda_packs_dynamic_groups_and_pages\", cfxql_query=\"customer_tag is empty\") or [] -%}\n\n{%- if dlist -%}\n    {# Process the dlist to populate dashboard groups and pages #}\n    {%- for i in dlist -%}\n        {%- set dgroup_ = {\n            \"g_name\": i[\"dashboard_group_name\"],\n            \"g_label\": i[\"dashboard_group_label\"],\n            \"g_icon\": i[\"dashboard_group_icon\"]\n        } -%}\n        {{ d_groups.append(dgroup_) }}\n\n        {%- set dpage_ = {\n            \"name\": i[\"dashboard_page_name\"],\n            \"label\": i[\"dashboard_page_label\"],\n            \"icon\": i[\"dashboard_page_icon\"],\n            \"group\": i[\"dashboard_page_group\"]\n        } -%}\n        {{ d_pages.append(dpage_) }}\n    {%- endfor -%}\n\n    {# Update dashboard groups #}\n    {%- for group in d_groups -%}\n        {%- if group.g_name not in existing_groups | map(attribute='g_name') | list -%}\n            {%- set _ = dashboard[\"dashboard_groups\"].update({\n                group.g_name: {\n                    \"icon\": group.g_icon,\n                    \"label\": group.g_label\n                }\n            }) -%}\n        {%- endif -%}\n\n    {%- endfor -%}\n\n    {# Update dashboard pages #}\n    {%- for page in d_pages -%}\n        {%- set _ = dashboard[\"dashboard_pages\"].append({\n            \"name\": page.name,\n            \"label\": page.label,\n            \"icon\": page.icon,\n            \"group\": page.group\n        }) -%}\n    {%- endfor -%}\n\n{%- endif -%}"
     }
   ]
 }
